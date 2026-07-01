@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "549846822938",
+    "project_id": "sneakerapp-971a5",
+    "storage_bucket": "sneakerapp-971a5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:549846822938:android:6312cf1b582c958d52e1a3",
+        "android_client_info": {
+          "package_name": "com.devpro.sneakerapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByf4usBufJiD1Of9aQ3DoWVbolUANHPa4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

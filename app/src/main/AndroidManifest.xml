@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/kicks_app_icon"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/kicks_app_icon"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SneakerApp">
+        <activity
+            android:name=".feature.profile.ui.SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.profile.ui.EditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.address.ui.ShippingAddressActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.checkout.ui.OrderSuccessActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.checkout.ui.CheckoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.detail.ui.ProductDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.auth.ui.ForgotPasswordActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.auth.ui.RegisterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.auth.ui.LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.auth.ui.SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".core.base.BaseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.main.ui.MainActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
