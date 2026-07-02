@@ -17,4 +17,11 @@ interface CartDao {
 
     @Query("DELETE FROM cart_items")
     suspend fun clearCart()
+
+    @Query("SELECT * FROM cart_items")
+    suspend fun getAllCartItemsNow(): List<CartItem>
+
+    @Query("DELETE FROM cart_items")
+    suspend fun deleteAllCartItems()
+
 }
