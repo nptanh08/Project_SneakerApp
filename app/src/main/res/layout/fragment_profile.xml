@@ -206,6 +206,7 @@
 
             <!-- Item 1: Lịch sử đơn hàng -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnCartHistory"
                 android:layout_width="match_parent"
                 android:layout_height="70dp"
                 android:layout_marginBottom="12dp"

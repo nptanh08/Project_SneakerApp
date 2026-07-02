@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.devpro.sneakerapp.R
 import com.devpro.sneakerapp.feature.auth.ui.LoginActivity
+import com.devpro.sneakerapp.feature.history.ui.HistoryOrderActivity
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 
@@ -25,7 +26,13 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val btnLogout = view.findViewById<MaterialButton>(R.id.btnLogout)
-        
+        val btnHistory = view.findViewById<View>(R.id.btnCartHistory)
+
+        btnHistory.setOnClickListener {
+            val intent = Intent(requireContext(), HistoryOrderActivity::class.java)
+            startActivity(intent)
+        }
+
         btnLogout.setOnClickListener {
             // Đăng xuất khỏi Firebase để xoá phiên đăng nhập hiện tại
             FirebaseAuth.getInstance().signOut()
@@ -38,5 +45,6 @@ class ProfileFragment : Fragment() {
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
         }
+
     }
 }

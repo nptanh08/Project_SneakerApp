@@ -6,6 +6,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
@@ -24,6 +25,11 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
     private lateinit var rvSneakers: RecyclerView
     private lateinit var homeViewModel: HomeViewModel
 
+    private lateinit var brandAdapter: BrandAdapter
+    private lateinit var rvBrands: RecyclerView
+    private var allSneakers: List<Sneaker> = emptyList()
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -31,11 +37,32 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
         val view = inflater.inflate(R.layout.fragment_home, container, false)
 
         rvSneakers = view.findViewById(R.id.rvSneakers)
-        rvSneakers.layoutManager = GridLayoutManager(context, 2)
+        rvBrands = view.findViewById(R.id.rvBrands)
+
 
         sneakerAdapter = SneakerAdapter(emptyList(), this)
+        brandAdapter = BrandAdapter(emptyList()){
+            filterSneakers(it)
+        }
+
+        rvSneakers.layoutManager = GridLayoutManager(context, 2)
+        rvBrands.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+
+
         rvSneakers.adapter = sneakerAdapter
+                rvBrands.adapter = brandAdapter
         return view
+    }
+
+    private fun filterSneakers(name: String) {
+        if (name=="Tất cả"){
+            sneakerAdapter.updateData(allSneakers)
+        } else{
+            val filteredList = allSneakers.filter { sneaker ->
+                sneaker.brand.equals(name, ignoreCase = true)
+            }
+            sneakerAdapter.updateData(filteredList)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -56,6 +83,18 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
                 is NetworkResult.Loading -> {
                     Log.d("HomeFragment", "Đang tải dữ liệu...")
                 }
+            }
+
+            response.data?.let {item->
+                allSneakers = item
+                sneakerAdapter.updateData(item)
+
+                val brandList = mutableListOf<String>("Tất cả")
+                val brandSet = item.map { it.brand}.distinct()
+
+                brandList.addAll(brandSet)
+                brandAdapter.updateData(brandList)
+
             }
         }
     }
