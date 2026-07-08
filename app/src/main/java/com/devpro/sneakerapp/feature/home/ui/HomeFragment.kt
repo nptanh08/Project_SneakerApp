@@ -16,6 +16,8 @@ import com.devpro.sneakerapp.R
 import com.devpro.sneakerapp.core.network.NetworkResult
 import com.devpro.sneakerapp.core.utils.Constants
 import com.devpro.sneakerapp.feature.detail.ui.ProductDetailActivity
+import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
+import com.devpro.sneakerapp.feature.favourie.viewmodel.FavoriteViewModel
 import com.devpro.sneakerapp.feature.home.data.model.Sneaker
 import com.devpro.sneakerapp.feature.home.viewmodel.HomeViewModel
 
@@ -28,6 +30,7 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
     private lateinit var brandAdapter: BrandAdapter
     private lateinit var rvBrands: RecyclerView
     private var allSneakers: List<Sneaker> = emptyList()
+    private lateinit var favoriteViewModel: FavoriteViewModel
 
 
     override fun onCreateView(
@@ -38,10 +41,12 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
 
         rvSneakers = view.findViewById(R.id.rvSneakers)
         rvBrands = view.findViewById(R.id.rvBrands)
+        favoriteViewModel = ViewModelProvider(this)[FavoriteViewModel::class.java]
+
 
 
         sneakerAdapter = SneakerAdapter(emptyList(), this)
-        brandAdapter = BrandAdapter(emptyList()){
+        brandAdapter = BrandAdapter(emptyList()) {
             filterSneakers(it)
         }
 
@@ -50,14 +55,14 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
 
 
         rvSneakers.adapter = sneakerAdapter
-                rvBrands.adapter = brandAdapter
+        rvBrands.adapter = brandAdapter
         return view
     }
 
     private fun filterSneakers(name: String) {
-        if (name=="Tất cả"){
+        if (name == "Tất cả") {
             sneakerAdapter.updateData(allSneakers)
-        } else{
+        } else {
             val filteredList = allSneakers.filter { sneaker ->
                 sneaker.brand.equals(name, ignoreCase = true)
             }
@@ -85,17 +90,21 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
                 }
             }
 
-            response.data?.let {item->
+            response.data?.let { item ->
                 allSneakers = item
                 sneakerAdapter.updateData(item)
 
                 val brandList = mutableListOf<String>("Tất cả")
-                val brandSet = item.map { it.brand}.distinct()
+                val brandSet = item.map { it.brand }.distinct()
 
                 brandList.addAll(brandSet)
                 brandAdapter.updateData(brandList)
 
             }
+        }
+        favoriteViewModel.allFavorites.observe(viewLifecycleOwner) { favoriteItems ->
+            val favoriteIDs = favoriteItems.map { it.favoriteId }.toSet()
+            sneakerAdapter.updateFavorite(favoriteIDs)
         }
     }
 
@@ -105,11 +114,26 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
         startActivity(intent)
     }
 
-    override fun onClickFavorite(sneaker: com.devpro.sneakerapp.feature.home.data.model.Sneaker) {
-        Toast.makeText(requireContext(), "Đã thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
+    override fun onClickFavorite(sneakers: Sneaker, isCurrentlyFavorite: Boolean) {
+
+
+        if (isCurrentlyFavorite) {
+            favoriteViewModel.removeFavorite(sneakers.id)
+            Toast.makeText(requireContext(), "Đã bỏ thả tim ${sneakers.name}", Toast.LENGTH_SHORT)
+                .show()
+        } else {
+            val fv = FavoriteItem(
+                favoriteId = sneakers.id,
+                sneaker = sneakers
+            )
+            favoriteViewModel.addFavorite(fv)
+        }
+
+        Toast.makeText(requireContext(), "Đã thả tim ${sneakers.name}", Toast.LENGTH_SHORT).show()
     }
 
     override fun onClickAddCart(sneaker: Sneaker) {
-        Toast.makeText(requireContext(), "Đã thêm ${sneaker.name} vào giỏ hàng", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), "Đã thêm ${sneaker.name} vào giỏ hàng", Toast.LENGTH_SHORT)
+            .show()
     }
 }

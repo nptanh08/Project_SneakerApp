@@ -7,11 +7,14 @@ import androidx.room.RoomDatabase
 import com.devpro.sneakerapp.core.utils.Constants
 import com.devpro.sneakerapp.feature.cart.data.local.CartDao
 import com.devpro.sneakerapp.feature.cart.data.model.CartItem
+import com.devpro.sneakerapp.feature.favourie.data.local.FavoriteDao
+import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
 
-@Database(entities = [CartItem::class], version = 1, exportSchema = false)
+@Database(entities = [CartItem::class, FavoriteItem::class], version = 5, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun cartDao(): CartDao
+    abstract fun favoriteDao(): FavoriteDao // Mở kho Favorite
 
     companion object {
         @Volatile
@@ -24,8 +27,8 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     Constants.DATABASE_NAME
                 )
-                .fallbackToDestructiveMigration()
-                .build()
+                    .fallbackToDestructiveMigration() // Xóa data cũ khi update version
+                    .build()
                 INSTANCE = instance
                 instance
             }

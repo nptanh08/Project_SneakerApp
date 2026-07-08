@@ -23,9 +23,12 @@ import com.devpro.sneakerapp.feature.home.data.model.Sneaker
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import androidx.core.graphics.toColorInt
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.devpro.sneakerapp.core.database.AppDatabase
 import com.devpro.sneakerapp.feature.cart.data.model.CartItem
+import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
+import com.devpro.sneakerapp.feature.favourie.viewmodel.FavoriteViewModel
 import kotlinx.coroutines.launch
 
 @Suppress("DEPRECATION")
@@ -34,6 +37,9 @@ class ProductDetailActivity : AppCompatActivity() {
 
     private var selectedSize: String = ""
     private var selectedColor: String = ""
+
+    private lateinit var favoriteViewModel: FavoriteViewModel
+    private var isCurrentlyFavorite: Boolean = false
 
     @SuppressLint("DefaultLocale")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,17 +68,39 @@ class ProductDetailActivity : AppCompatActivity() {
             findViewById<MaterialCardView>(R.id.btnBack).setOnClickListener {
                 finish()
             }
-            setListener(sneaker)
+            favoriteViewModel = ViewModelProvider(this)[FavoriteViewModel::class.java]
+            favoriteViewModel.allFavorites.observe(this) { favoriteItems ->
+                val favoriteIDs = favoriteItems.map { it.favoriteId }.toSet()
+                isCurrentlyFavorite = favoriteIDs.contains(sneaker.id)
+                if (isCurrentlyFavorite) {
+                    binding.ivHeartDetail.setImageResource(R.drawable.ic_fv)
+                } else {
+                    binding.ivHeartDetail.setImageResource(R.drawable.ic_heart)
+                }
+            }
 
+            setListener(sneaker)
 
             setSize(sneaker)
             setColor(sneaker)
+
+
         }
 
     }
 
     private fun setListener(sneaker: Sneaker) {
         binding.btnFavoriteDetail.setOnClickListener {
+            if (isCurrentlyFavorite) {
+                favoriteViewModel.removeFavorite(sneaker.id)
+                Toast.makeText(this, "Đã bỏ Yêu thích", Toast.LENGTH_SHORT).show()
+            } else {
+                val fv = FavoriteItem(
+                    favoriteId = sneaker.id,
+                    sneaker = sneaker
+                )
+                favoriteViewModel.addFavorite(fv)
+            }
             Toast.makeText(this, "Đã thêm vào danh sách yêu thích!", Toast.LENGTH_SHORT).show()
         }
         binding.btnAddCartDetail.setOnClickListener {
@@ -95,9 +123,14 @@ class ProductDetailActivity : AppCompatActivity() {
                     quantity = 1
                 )
                 database.cartDao().insertOrUpdate(item)
-                Toast.makeText(this@ProductDetailActivity, "Đã thêm vào giỏ hàng!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@ProductDetailActivity,
+                    "Đã thêm vào giỏ hàng!",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-        }    }
+        }
+    }
 
     private fun setSize(sneaker: Sneaker) {
         val listSize = sneaker.sizes.split(",").filter { it.isNotBlank() }

@@ -9,4 +9,6 @@ object Constants {
     const val COLLECTION_USERS = "users"
     const val COLLECTION_ADDRESSES = "addresses"
     const val COLLECTION_ORDERS = "orders"
+    const val EXTRA_NAME = "EXTRA_NAME"
+    const val EXTRA_PHONE = "EXTRA_PHONE"
 }

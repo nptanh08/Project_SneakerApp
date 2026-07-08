@@ -19,7 +19,6 @@ class AuthViewModel : ViewModel() {
 
     private val _loginUsser = MutableLiveData<NetworkResult<String>>()
 
-    // Giải thích: Là String vì data trả về chỉ là một câu thông báo "Success" hoặc "Đăng nhập thành công"
     val loginUsser: LiveData<NetworkResult<String>> = _loginUsser
 
     public fun register(email: String, pass: String, name: String, phone: String) {

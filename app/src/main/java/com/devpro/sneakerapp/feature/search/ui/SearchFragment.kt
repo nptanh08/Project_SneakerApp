@@ -86,7 +86,7 @@ class SearchFragment : Fragment(), SneakerItemClickListener {
         startActivity(intent)
     }
 
-    override fun onClickFavorite(sneaker: Sneaker) {
+    override fun onClickFavorite(sneaker: Sneaker, isCurrentlyFavorite: Boolean) {
         Toast.makeText(requireContext(), "Đã thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
     }
 

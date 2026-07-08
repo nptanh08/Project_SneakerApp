@@ -1,4 +1,4 @@
-package com.devpro.sneakerapp.feature.auth.data.model
+package com.devpro.sneakerapp.feature.profile.data.model
 
 data class UserProfile(
     val uid: String = "",

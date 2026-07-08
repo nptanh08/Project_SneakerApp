@@ -1,7 +1,7 @@
 package com.devpro.sneakerapp.feature.auth.data.repository
 
 import com.devpro.sneakerapp.core.utils.Constants
-import com.devpro.sneakerapp.feature.auth.data.model.UserProfile
+import com.devpro.sneakerapp.feature.profile.data.model.UserProfile
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await

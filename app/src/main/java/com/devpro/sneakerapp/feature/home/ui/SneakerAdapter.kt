@@ -16,14 +16,17 @@ import com.google.android.material.card.MaterialCardView
 
 interface SneakerItemClickListener {
     fun onClickItem(sneaker: Sneaker)
-    fun onClickFavorite(sneaker: Sneaker)
+    fun onClickFavorite(sneaker: Sneaker, isCurrentlyFavorite: Boolean)
     fun onClickAddCart(sneaker: Sneaker)
 }
 
 class SneakerAdapter(
     private var items: List<Sneaker>,
     private val listener: SneakerItemClickListener
-): RecyclerView.Adapter<SneakerAdapter.SneakerViewHolder>() {
+) : RecyclerView.Adapter<SneakerAdapter.SneakerViewHolder>() {
+
+    private var favoriteIDs: Set<String> = emptySet()
+
     override fun onCreateViewHolder(
         p0: ViewGroup,
         p1: Int
@@ -49,20 +52,30 @@ class SneakerAdapter(
             .placeholder(R.drawable.ic_launcher_background)
             .into(holder.ivSneakerImage)
 
-        holder.btnFavorite.setOnClickListener{
-            listener.onClickFavorite(sneaker)
-        }
-        holder.btnAddCart.setOnClickListener{
+
+        holder.btnAddCart.setOnClickListener {
             listener.onClickAddCart(sneaker)
         }
         holder.view.setOnClickListener {
             listener.onClickItem(sneaker)
         }
+
+        val checkFv = favoriteIDs.contains(sneaker.id)
+        if (checkFv) {
+            holder.btnFavorite.setImageResource(R.drawable.ic_fv) // Tim đỏ
+        } else {
+            holder.btnFavorite.setImageResource(R.drawable.ic_heart) // Tim rỗng
+
+        }
+
+        holder.btnFavorite.setOnClickListener {
+            listener.onClickFavorite(sneaker, checkFv)
+        }
     }
 
     override fun getItemCount(): Int = items.size
 
-    class SneakerViewHolder(val view: View) : RecyclerView.ViewHolder(view){
+    class SneakerViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
         val tvBrand: TextView = itemView.findViewById(R.id.tvBrand)
         val tvName: TextView = itemView.findViewById(R.id.tvName)
         val tvRating: TextView = itemView.findViewById(R.id.tvRating)
@@ -72,9 +85,16 @@ class SneakerAdapter(
         val btnFavorite: ImageButton = itemView.findViewById(R.id.btnFavorite)
         val btnAddCart: MaterialCardView = itemView.findViewById(R.id.btnAddCart)
     }
+
     @SuppressLint("NotifyDataSetChanged")
     public fun updateData(newData: List<Sneaker>) {
         items = newData
+        notifyDataSetChanged()
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateFavorite(ids: Set<String>) {
+        favoriteIDs = ids
         notifyDataSetChanged()
     }
 }

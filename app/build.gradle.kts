@@ -79,6 +79,9 @@ dependencies {
     implementation(libs.sdp.android)
     implementation(libs.ssp.android)
 
+    //fragment
+    implementation(libs.androidx.fragment.ktx)
+
 
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
