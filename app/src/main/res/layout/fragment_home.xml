@@ -52,6 +52,7 @@
             android:id="@+id/btnCartTop"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:visibility="invisible"
             android:layout_marginEnd="16dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:scaleType="fitCenter"
@@ -90,11 +91,11 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="16dp"
-        android:text="Sản phẩm nổi bật"
-        android:textColor="@color/text_primary"
-        android:textSize="28sp"
+        android:text="Sneaker"
+        android:textColor="@color/primary"
+        android:textSize="24sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toStartOf="@+id/tvViewAll"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvSubtitle" />
 

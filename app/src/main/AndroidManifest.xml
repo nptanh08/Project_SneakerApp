@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -13,6 +15,18 @@
         android:roundIcon="@drawable/kicks_app_icon"
         android:supportsRtl="true"
         android:theme="@style/Theme.SneakerApp">
+        
+        <!-- Google Maps API Key -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="YOUR_API_KEY_HERE" />
+            
+        <activity
+            android:name=".feature.history.ui.OrderDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.address.ui.MapActivity"
+            android:exported="false" />
         <activity
             android:name=".feature.history.ui.HistoryOrderActivity"
             android:exported="false" />
@@ -33,6 +47,9 @@
             android:exported="false" />
         <activity
             android:name=".feature.detail.ui.ProductDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.auth.ui.ChangePasswordActivity"
             android:exported="false" />
         <activity
             android:name=".feature.auth.ui.ForgotPasswordActivity"
@@ -58,6 +75,14 @@
         <activity
             android:name=".feature.main.ui.MainActivity"
             android:exported="false" />
+
+        <service
+            android:name=".feature.fcm.MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

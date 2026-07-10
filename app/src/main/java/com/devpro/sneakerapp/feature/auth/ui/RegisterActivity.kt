@@ -13,7 +13,7 @@ import com.devpro.sneakerapp.R
 import com.devpro.sneakerapp.core.network.NetworkResult
 import com.devpro.sneakerapp.databinding.ActivityRegisterBinding
 import com.devpro.sneakerapp.feature.auth.viewmodel.AuthViewModel
-import com.devpro.sneakerapp.feature.main.ui.MainActivity
+import com.devpro.sneakerapp.core.utils.AppRouter
 import com.devpro.sneakerapp.feature.profile.viewmodel.ProfileViewModel
 
 class RegisterActivity : AppCompatActivity() {
@@ -37,7 +37,7 @@ class RegisterActivity : AppCompatActivity() {
             when(result){
                 is NetworkResult.Success->{
                     Toast.makeText(this, result.data, Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, MainActivity::class.java))
+                    startActivity(AppRouter.getMainActivityIntent(this))
                     finishAffinity()
                 }
                 is NetworkResult.Error->{

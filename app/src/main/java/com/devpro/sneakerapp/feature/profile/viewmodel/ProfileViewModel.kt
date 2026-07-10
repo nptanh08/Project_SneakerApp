@@ -33,11 +33,11 @@ class ProfileViewModel : ViewModel() {
             }
         }
     }
-    fun updateProfile(fullName: String, phone: String){
+    fun updateProfile(fullName: String, phone: String, address: String){
         _updateProfile.value = NetworkResult.Loading()
         viewModelScope.launch {
             try {
-                repository.updateProfile(fullName, phone)
+                repository.updateProfile(fullName, phone, address)
                 _updateProfile.value = NetworkResult.Success("Cập nhật thành công")
             } catch (e: Exception){
                 _updateProfile.value = NetworkResult.Error(e.message ?: "Lỗi cập nhật")

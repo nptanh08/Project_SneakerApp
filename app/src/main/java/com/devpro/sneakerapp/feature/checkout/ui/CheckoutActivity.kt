@@ -1,6 +1,7 @@
 package com.devpro.sneakerapp.feature.checkout.ui
 
 import android.content.Intent
+import android.location.Location
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -63,7 +64,22 @@ class CheckoutActivity : AppCompatActivity() {
             binding.cvPaymentCOD.strokeWidth = 0
         }
 
+        binding.ivEditAddress.setOnClickListener {
+            val intent = Intent(this, com.devpro.sneakerapp.feature.address.ui.ShippingAddressActivity::class.java)
+            startActivity(intent)
+        }
+
         binding.btnPlaceOrder.setOnClickListener {
+            val sharedPreferences = getSharedPreferences("UserPrefs", android.content.Context.MODE_PRIVATE)
+            val name = sharedPreferences.getString("userName", "") ?: ""
+            val phone = sharedPreferences.getString("userPhone", "") ?: ""
+            val address = sharedPreferences.getString("userAddress", "") ?: ""
+
+            if (name.isEmpty() || phone.isEmpty() || address.isEmpty()) {
+                Toast.makeText(this, "Vui lòng cập nhật Địa chỉ giao hàng!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val payment = if (binding.rbCOD.isChecked) "COD" else "ATM"
 
             val userID = FirebaseAuth.getInstance().currentUser?.uid ?: "Khách vãng lai"
@@ -85,10 +101,11 @@ class CheckoutActivity : AppCompatActivity() {
                 }
                 val newOrder = Order(
                     userId = userID,
-                    customerName = "Nguyễn Văn A",
-                    customerPhone = "0987654321",
-                    address = "Số 1 Đại Cồ Việt, Hà Nội",
-                    totalAmount = total,
+                    customerName = name,
+                    customerPhone = phone,
+                    address = address,
+                    totalAmount = total + currentShippingFee,
+                    shippingFee = currentShippingFee,
                     paymentMethod = payment,
                     items = orderItems
                 )
@@ -97,8 +114,49 @@ class CheckoutActivity : AppCompatActivity() {
         }
     }
 
+    private var currentShippingFee: Double = 0.0
+
+    override fun onResume() {
+        super.onResume()
+        val sharedPreferences = getSharedPreferences("UserPrefs", android.content.Context.MODE_PRIVATE)
+        val name = sharedPreferences.getString("userName", "Chưa có tên")
+        val phone = sharedPreferences.getString("userPhone", "Chưa có SĐT")
+        val address = sharedPreferences.getString("userAddress", "Vui lòng bấm vào đây để nhập địa chỉ giao hàng")
+        val userLat = sharedPreferences.getFloat("userLat", 0f).toDouble()
+        val userLng = sharedPreferences.getFloat("userLng", 0f).toDouble()
+
+        binding.tvReceiverName.text = "$name - $phone"
+        binding.tvReceiverAddress.text = address
+
+        // Tọa độ Hồ Gươm (Mặc định)
+        val shopLat = 21.028511
+        val shopLng = 105.804817
+
+        if (userLat != 0.0 && userLng != 0.0) {
+            val results = FloatArray(1)
+            Location.distanceBetween(shopLat, shopLng, userLat, userLng, results)
+            val distanceInKm = results[0] / 1000f
+
+            currentShippingFee = if (distanceInKm <= 3) {
+                15000.0
+            } else {
+                15000.0 + (distanceInKm - 3) * 5000.0
+            }
+        } else {
+            currentShippingFee = 0.0
+        }
+
+        val total = intent.getDoubleExtra(Constants.TOTAL_AMOUNT, 0.0)
+        updateTotalUI(total)
+    }
+
+    private fun updateTotalUI(subTotal: Double) {
+        binding.tvSubTotal.text = String.format("%,.0fđ", subTotal)
+        binding.tvShippingFee.text = String.format("%,.0fđ", currentShippingFee)
+        binding.tvCheckoutTotal.text = String.format("%,.0fđ", subTotal + currentShippingFee)
+    }
+
     private fun setView(total: Double) {
-        binding.tvCheckoutTotal.text = String.format("%,.0fđ", total)
         
         binding.rvCheckoutItems.layoutManager = LinearLayoutManager(this)
         lifecycleScope.launch {

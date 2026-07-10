@@ -91,8 +91,22 @@
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintBottom_toTopOf="@+id/btnConfirmReceived"
                 app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Nút Xác nhận Đã nhận hàng -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConfirmReceived"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="ĐÃ NHẬN ĐƯỢC HÀNG"
+                android:visibility="gone"
+                app:backgroundTint="#FF5E3A"
+                app:layout_constraintTop_toBottomOf="@id/tvOrderItemsCount"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>

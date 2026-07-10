@@ -6,11 +6,14 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
+import android.content.Intent
+import com.devpro.sneakerapp.feature.address.ui.MapActivity
 import com.devpro.sneakerapp.R
 import com.devpro.sneakerapp.core.network.NetworkResult
 import com.devpro.sneakerapp.core.utils.Constants
@@ -23,9 +26,20 @@ class EditProfileActivity : AppCompatActivity() {
 
     private lateinit var etName: EditText
     private lateinit var etPhone: EditText
+    private lateinit var etAddress: EditText
     private lateinit var btnSave: MaterialButton
     private lateinit var btnBack: ImageView
+    private lateinit var btnOpenMap: ImageView
     private lateinit var progressBar: ProgressBar
+
+    private val mapLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val address = result.data?.getStringExtra("SELECTED_ADDRESS")
+            if (!address.isNullOrEmpty()) {
+                etAddress.setText(address)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,15 +58,19 @@ class EditProfileActivity : AppCompatActivity() {
         // Ánh xạ ID (Không dùng DataBinding để tránh lỗi XML)
         etName = findViewById(R.id.etName)
         etPhone = findViewById(R.id.etPhone)
+        etAddress = findViewById(R.id.etAddress)
         btnSave = findViewById(R.id.btnSave)
         btnBack = findViewById(R.id.btnBack)
+        btnOpenMap = findViewById(R.id.btnOpenMap)
         progressBar = findViewById(R.id.progressBar)
 
         // Lấy dữ liệu cũ
         val oldName = intent.getStringExtra(Constants.EXTRA_NAME) ?: ""
         val oldPhone = intent.getStringExtra(Constants.EXTRA_PHONE) ?: ""
+        val oldAddress = intent.getStringExtra("EXTRA_ADDRESS") ?: ""
         etName.setText(oldName)
         etPhone.setText(oldPhone)
+        etAddress.setText(oldAddress)
 
         setListener()
         setObserver()
@@ -63,13 +81,19 @@ class EditProfileActivity : AppCompatActivity() {
             finish()
         }
 
+        btnOpenMap.setOnClickListener {
+            val intent = Intent(this, MapActivity::class.java)
+            mapLauncher.launch(intent)
+        }
+
         btnSave.setOnClickListener {
             // SỬA LỖI: etName.text.toString() CHỨ KHÔNG PHẢI etName.toString()
             val name = etName.text.toString().trim()
             val phone = etPhone.text.toString().trim()
+            val address = etAddress.text.toString().trim()
             
-            if (name.isNotEmpty() && phone.isNotEmpty()) {
-                profileViewModel.updateProfile(name, phone)
+            if (name.isNotEmpty() && phone.isNotEmpty() && address.isNotEmpty()) {
+                profileViewModel.updateProfile(name, phone, address)
             } else {
                 Toast.makeText(this, "Vui lòng nhập đầy đủ thông tin", Toast.LENGTH_SHORT).show()
             }

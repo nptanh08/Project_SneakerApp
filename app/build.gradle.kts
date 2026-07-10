@@ -21,6 +21,19 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    flavorDimensions += "appMode"
+
+    productFlavors {
+        create("customer") {
+            dimension = "appMode"
+            versionNameSuffix = "-customer"
+        }
+        create("admin") {
+            dimension = "appMode"
+            versionNameSuffix = "-admin"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -38,9 +51,25 @@ android {
         jvmTarget = "11"
     }
     buildFeatures {
+        viewBinding = true
         dataBinding = true
+        buildConfig = true
     }
 
+    packagingOptions {
+        resources {
+            excludes += "META-INF/DEPENDENCIES"
+            excludes += "META-INF/LICENSE"
+            excludes += "META-INF/LICENSE.txt"
+            excludes += "META-INF/license.txt"
+            excludes += "META-INF/NOTICE"
+            excludes += "META-INF/NOTICE.txt"
+            excludes += "META-INF/notice.txt"
+            excludes += "META-INF/ASL2.0"
+            excludes += "META-INF/*.kotlin_module"
+            excludes += "META-INF/INDEX.LIST"
+        }
+    }
 }
 
 dependencies {
@@ -48,6 +77,9 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
+    implementation(libs.firebase.messaging)
+    implementation("com.google.auth:google-auth-library-oauth2-http:1.23.0")
 
     // Retrofit
     implementation(libs.retrofit)
@@ -83,10 +115,15 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
 
 
-    implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+
+    // OpenStreetMap & Location
+    implementation(libs.osmdroid.android)
+    implementation("com.google.android.gms:play-services-location:21.2.0")
+
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -2,6 +2,7 @@ package com.devpro.sneakerapp.feature.history.ui
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -43,21 +44,40 @@ class HistoryOrderActivity : AppCompatActivity() {
 
         FirebaseFirestore.getInstance().collection(Constants.COLLECTION_ORDERS)
             .whereEqualTo(Constants.USER_ID, userID)
-            .get()
-            .addOnSuccessListener { querySnapshot ->
-                val  orderList = querySnapshot
-                    .toObjects(Order::class.java)
-                    .sortedByDescending { it.createdAt }
-                if (orderList.isEmpty()){
+            .addSnapshotListener { querySnapshot, error ->
+                if (error != null) {
+                    binding.tvEmpty.text = "Lỗi khi tải dữ liệu! Vui lòng thử lại sau."
                     binding.tvEmpty.visibility = View.VISIBLE
-                } else{
-                    binding.tvEmpty.visibility = View.GONE
-                    binding.rvOrders.adapter = HistoryOrderAdapter(orderList)
+                    return@addSnapshotListener
+                }
+
+                if (querySnapshot != null) {
+                    val orderList = querySnapshot
+                        .toObjects(Order::class.java)
+                        .sortedByDescending { it.createdAt }
+                    if (orderList.isEmpty()) {
+                        binding.tvEmpty.visibility = View.VISIBLE
+                    } else {
+                        binding.tvEmpty.visibility = View.GONE
+                        binding.rvOrders.adapter = HistoryOrderAdapter(orderList) { order ->
+                            confirmOrderReceived(order)
+                        }
+                    }
                 }
             }
+    }
+
+    private fun confirmOrderReceived(order: Order) {
+        if (order.orderId.isEmpty()) return
+        
+        FirebaseFirestore.getInstance().collection(Constants.COLLECTION_ORDERS)
+            .document(order.orderId)
+            .update("status", "DELIVERED")
+            .addOnSuccessListener {
+                Toast.makeText(this, "Đã xác nhận nhận hàng thành công!", Toast.LENGTH_SHORT).show()
+            }
             .addOnFailureListener {
-                binding.tvEmpty.text = "Lỗi khi tải dữ liệu! Vui lòng thử lại sau."
-                binding.tvEmpty.visibility = View.VISIBLE
+                Toast.makeText(this, "Lỗi cập nhật: ${it.message}", Toast.LENGTH_SHORT).show()
             }
     }
 

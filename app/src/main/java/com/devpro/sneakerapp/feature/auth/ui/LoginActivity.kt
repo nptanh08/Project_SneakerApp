@@ -13,7 +13,7 @@ import com.devpro.sneakerapp.R
 import com.devpro.sneakerapp.core.network.NetworkResult
 import com.devpro.sneakerapp.databinding.ActivityLoginBinding
 import com.devpro.sneakerapp.feature.auth.viewmodel.AuthViewModel
-import com.devpro.sneakerapp.feature.main.ui.MainActivity
+import com.devpro.sneakerapp.core.utils.AppRouter
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
@@ -36,7 +36,7 @@ class LoginActivity : AppCompatActivity() {
             when (result) {
                 is NetworkResult.Success -> {
                     Toast.makeText(this, result.data, Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, MainActivity::class.java))
+                    startActivity(AppRouter.getMainActivityIntent(this))
                     finishAffinity()
                 }
 

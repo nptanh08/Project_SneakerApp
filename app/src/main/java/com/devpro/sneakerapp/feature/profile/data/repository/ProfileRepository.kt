@@ -20,11 +20,12 @@ class ProfileRepository {
         return snapshot.toObject(UserProfile::class.java)
     }
 
-    suspend fun updateProfile(fullName: String, phone: String) {
+    suspend fun updateProfile(fullName: String, phone: String, address: String) {
         val uid = auth.currentUser?.uid ?: throw Exception("Chưa đăng nhập!")
         val update = mapOf(
             "fullName" to fullName,
             "phone" to phone,
+            "address" to address,
             "updatedAt" to System.currentTimeMillis()
         )
         firestore.collection(Constants.COLLECTION_USERS)

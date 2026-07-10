@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.devpro.sneakerapp.R
-import com.devpro.sneakerapp.feature.main.ui.MainActivity
+import com.devpro.sneakerapp.core.utils.AppRouter
 import com.google.firebase.auth.FirebaseAuth
 import okhttp3.internal.http2.Http2Reader
 
@@ -35,7 +35,7 @@ class SplashActivity : AppCompatActivity() {
             startActivity(intent)
 
         } else {
-            val intent = Intent(this, MainActivity::class.java)
+            val intent = AppRouter.getMainActivityIntent(this)
             startActivity(intent)
         }
         finish()

@@ -314,6 +314,40 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:text="Tổng tiền hàng:"
+                    android:textColor="#A09695"
+                    android:textSize="12sp" />
+                    
+                <TextView
+                    android:id="@+id/tvSubTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="0đ"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+                    
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Phí vận chuyển:"
+                    android:textColor="#A09695"
+                    android:textSize="12sp" />
+                    
+                <TextView
+                    android:id="@+id/tvShippingFee"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="0đ"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+                    
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:text="Tổng thanh toán"
                     android:textColor="#A09695"
                     android:textSize="12sp" />

@@ -128,6 +128,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvOrderCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="12"
@@ -162,6 +163,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvKPoints"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="450"
@@ -306,7 +308,7 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Item 3: Địa chỉ nhận hàng -->
+            <!-- Item 3: Đổi mật khẩu -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="70dp"
@@ -316,6 +318,7 @@
                 app:strokeWidth="0dp">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/btnChangePassword"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:paddingHorizontal="20dp">
@@ -327,7 +330,7 @@
                         android:background="@drawable/bg_circle_solid"
                         android:backgroundTint="#2A1B17"
                         android:padding="8dp"
-                        android:src="@android:drawable/ic_menu_mylocation"
+                        android:src="@android:drawable/ic_lock_idle_lock"
                         app:tint="#E39886"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -337,7 +340,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:text="Địa chỉ nhận hàng"
+                        android:text="Đổi mật khẩu"
                         android:textColor="#FFFFFF"
                         android:textSize="16sp"
                         app:layout_constraintBottom_toBottomOf="parent"
@@ -366,6 +369,7 @@
                 app:strokeWidth="0dp">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/btnSetting"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:paddingHorizontal="20dp">

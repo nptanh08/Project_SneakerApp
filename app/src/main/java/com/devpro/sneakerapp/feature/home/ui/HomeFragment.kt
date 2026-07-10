@@ -72,6 +72,7 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        
         homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
         homeViewModel.response.observe(viewLifecycleOwner) { response ->
             when (response) {

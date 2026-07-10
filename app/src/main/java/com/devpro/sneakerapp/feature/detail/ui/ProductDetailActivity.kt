@@ -20,26 +20,34 @@ import com.devpro.sneakerapp.R
 import com.devpro.sneakerapp.core.utils.Constants
 import com.devpro.sneakerapp.databinding.ActivityProductDetailBinding
 import com.devpro.sneakerapp.feature.home.data.model.Sneaker
+import com.devpro.sneakerapp.feature.home.ui.SneakerAdapter
+import com.devpro.sneakerapp.feature.home.ui.SneakerItemClickListener
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.devpro.sneakerapp.core.database.AppDatabase
+import com.devpro.sneakerapp.core.network.NetworkResult
 import com.devpro.sneakerapp.feature.cart.data.model.CartItem
 import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
 import com.devpro.sneakerapp.feature.favourie.viewmodel.FavoriteViewModel
+import com.devpro.sneakerapp.feature.home.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
 @Suppress("DEPRECATION")
-class ProductDetailActivity : AppCompatActivity() {
+class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
     private lateinit var binding: ActivityProductDetailBinding
 
     private var selectedSize: String = ""
     private var selectedColor: String = ""
 
     private lateinit var favoriteViewModel: FavoriteViewModel
+    private lateinit var homeViewModel: HomeViewModel
     private var isCurrentlyFavorite: Boolean = false
+    private lateinit var relatedAdapter: SneakerAdapter
 
     @SuppressLint("DefaultLocale")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,9 +92,56 @@ class ProductDetailActivity : AppCompatActivity() {
             setSize(sneaker)
             setColor(sneaker)
 
-
+            setupRelatedProducts(sneaker)
         }
+    }
 
+    private fun setupRelatedProducts(currentSneaker: Sneaker) {
+        val rvRelated = findViewById<RecyclerView>(R.id.rvRelatedProducts)
+        relatedAdapter = SneakerAdapter(emptyList(), this)
+        rvRelated.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvRelated.adapter = relatedAdapter
+
+        homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
+        homeViewModel.response.observe(this) { response ->
+            if (response is NetworkResult.Success) {
+                response.data?.let { allSneakers ->
+                    // Filter sneakers from the same brand, excluding current one
+                    val related = allSneakers.filter { 
+                        it.brand.equals(currentSneaker.brand, ignoreCase = true) && it.id != currentSneaker.id 
+                    }.take(5) // Show top 5
+                    relatedAdapter.updateData(related)
+                }
+            }
+        }
+        
+        favoriteViewModel.allFavorites.observe(this) { favoriteItems ->
+            val favoriteIDs = favoriteItems.map { it.favoriteId }.toSet()
+            relatedAdapter.updateFavorite(favoriteIDs)
+        }
+    }
+
+    // --- SneakerItemClickListener cho sản phẩm liên quan ---
+    override fun onClickItem(sneaker: Sneaker) {
+        val intent = android.content.Intent(this, ProductDetailActivity::class.java)
+        intent.putExtra(Constants.SNEAKER_DATA, sneaker)
+        startActivity(intent)
+        finish() // Optional: finish current detail or stack them
+    }
+
+    override fun onClickFavorite(sneaker: Sneaker, isCurrentlyFavorite: Boolean) {
+        if (isCurrentlyFavorite) {
+            favoriteViewModel.removeFavorite(sneaker.id)
+            Toast.makeText(this, "Đã bỏ thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
+        } else {
+            val fv = FavoriteItem(favoriteId = sneaker.id, sneaker = sneaker)
+            favoriteViewModel.addFavorite(fv)
+            Toast.makeText(this, "Đã thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onClickAddCart(sneaker: Sneaker) {
+        Toast.makeText(this, "Đã thêm ${sneaker.name} vào giỏ hàng", Toast.LENGTH_SHORT).show()
     }
 
     private fun setListener(sneaker: Sneaker) {
