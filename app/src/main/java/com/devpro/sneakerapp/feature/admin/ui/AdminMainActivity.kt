@@ -27,7 +27,6 @@ class AdminMainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             replaceFragment(AdminDashboardFragment())
-        // Đặt Dashboard làm trang chủ
         }
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.adminBottomNav)

@@ -52,10 +52,8 @@ class EditProfileActivity : AppCompatActivity() {
             insets
         }
 
-        // Dùng ViewModelProvider thay vì by viewModels để đồng bộ với đoạn trước
         profileViewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
 
-        // Ánh xạ ID (Không dùng DataBinding để tránh lỗi XML)
         etName = findViewById(R.id.etName)
         etPhone = findViewById(R.id.etPhone)
         etAddress = findViewById(R.id.etAddress)
@@ -87,7 +85,6 @@ class EditProfileActivity : AppCompatActivity() {
         }
 
         btnSave.setOnClickListener {
-            // SỬA LỖI: etName.text.toString() CHỨ KHÔNG PHẢI etName.toString()
             val name = etName.text.toString().trim()
             val phone = etPhone.text.toString().trim()
             val address = etAddress.text.toString().trim()
@@ -101,7 +98,6 @@ class EditProfileActivity : AppCompatActivity() {
     }
 
     private fun setObserver() {
-        // Chú ý: Trong ViewModel hàm của bạn là updateResult hay updateProfile? Mình dùng updateResult theo code gốc mình gửi
         profileViewModel.updateProfile.observe(this) { result ->
             when (result) {
                 is NetworkResult.Success -> {

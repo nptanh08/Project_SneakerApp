@@ -30,6 +30,8 @@ class AddEditProductActivity : AppCompatActivity() {
     private lateinit var etProductCategory: EditText
     private lateinit var etProductPrice: EditText
     private lateinit var etProductStock: EditText
+    private lateinit var etProductSizes: EditText
+    private lateinit var etProductColors: EditText
     private lateinit var etProductDescription: EditText
     private lateinit var cbIsPopular: CheckBox
     private lateinit var btnSaveProduct: Button
@@ -69,6 +71,8 @@ class AddEditProductActivity : AppCompatActivity() {
         etProductCategory = findViewById(R.id.etProductCategory)
         etProductPrice = findViewById(R.id.etProductPrice)
         etProductStock = findViewById(R.id.etProductStock)
+        etProductSizes = findViewById(R.id.etProductSizes)
+        etProductColors = findViewById(R.id.etProductColors)
         etProductDescription = findViewById(R.id.etProductDescription)
         cbIsPopular = findViewById(R.id.cbIsPopular)
         btnSaveProduct = findViewById(R.id.btnSaveProduct)
@@ -84,6 +88,8 @@ class AddEditProductActivity : AppCompatActivity() {
             etProductCategory.setText(sneaker.category)
             etProductPrice.setText(sneaker.price.toString())
             etProductStock.setText(sneaker.stock.toString())
+            etProductSizes.setText(sneaker.sizes)
+            etProductColors.setText(sneaker.colors)
             etProductDescription.setText(sneaker.description)
             cbIsPopular.isChecked = sneaker.popular
 
@@ -144,6 +150,8 @@ class AddEditProductActivity : AppCompatActivity() {
         val category = etProductCategory.text.toString().trim()
         val priceStr = etProductPrice.text.toString().trim()
         val stockStr = etProductStock.text.toString().trim()
+        val sizesStr = etProductSizes.text.toString().trim()
+        val colorsStr = etProductColors.text.toString().trim()
         val description = etProductDescription.text.toString().trim()
 
         if (name.isEmpty() || priceStr.isEmpty()) {
@@ -166,12 +174,12 @@ class AddEditProductActivity : AppCompatActivity() {
                 return
             }
 
-            // Cần upload ảnh trước
+            //  upload ảnh
             val storageRef = storage.reference.child("products/${UUID.randomUUID()}.jpg")
             storageRef.putStream(stream)
                 .addOnSuccessListener {
                     storageRef.downloadUrl.addOnSuccessListener { uri ->
-                        saveToFirestore(name, brand, category, price, stock, description, cbIsPopular.isChecked, uri.toString())
+                        saveToFirestore(name, brand, category, price, stock, sizesStr, colorsStr, description, cbIsPopular.isChecked, uri.toString())
                     }.addOnFailureListener {
                         Toast.makeText(this, "Lỗi lấy link ảnh: ${it.message}", Toast.LENGTH_SHORT).show()
                         btnSaveProduct.isEnabled = true
@@ -185,13 +193,13 @@ class AddEditProductActivity : AppCompatActivity() {
                 }
         } else {
             // Không có ảnh mới
-            saveToFirestore(name, brand, category, price, stock, description, cbIsPopular.isChecked, currentImageUrl)
+            saveToFirestore(name, brand, category, price, stock, sizesStr, colorsStr, description, cbIsPopular.isChecked, currentImageUrl)
         }
     }
 
     private fun saveToFirestore(
         name: String, brand: String, category: String,
-        price: Double, stock: Int, description: String,
+        price: Double, stock: Int, sizes: String, colors: String, description: String,
         popular: Boolean, imageUrl: String
     ) {
         val sneaker = Sneaker(
@@ -201,6 +209,8 @@ class AddEditProductActivity : AppCompatActivity() {
             category = category,
             price = price,
             stock = stock,
+            sizes = sizes,
+            colors = colors,
             description = description,
             popular = popular,
             imageUrl = imageUrl

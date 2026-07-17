@@ -10,7 +10,7 @@ class AuthRepository {
 
     private val auth = FirebaseAuth.getInstance()
     private val firestore = FirebaseFirestore.getInstance()
-
+// dki tk
     suspend fun registerUser(email: String, pass: String, name: String, phone: String) {
         val authResult = auth.createUserWithEmailAndPassword(email, pass).await()
         val userID = authResult.user?.uid ?: throw Exception("Không lấy được userID")
@@ -28,7 +28,7 @@ class AuthRepository {
             .set(userProfile)
             .await()
     }
-
+// đn
     suspend fun loginUser(email: String, pass: String): String {
         val authResult = auth.signInWithEmailAndPassword(email, pass).await()
         val userId = authResult.user?.uid ?: throw Exception("Đăng nhập thất bại")

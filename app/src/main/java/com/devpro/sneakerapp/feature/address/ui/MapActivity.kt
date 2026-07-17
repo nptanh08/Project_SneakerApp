@@ -41,7 +41,7 @@ class MapActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        // Khởi tạo cấu hình cho OSM (bắt buộc trước khi setContentView)
+        // Khởi tạo cấu hình cho OSM
         Configuration.getInstance().load(applicationContext, getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
         
         setContentView(R.layout.activity_map)
@@ -76,7 +76,6 @@ class MapActivity : AppCompatActivity() {
         val mapController = mapView.controller
         mapController.setZoom(17.0)
 
-        // Tọa độ mặc định: Trung tâm Hà Nội
         val defaultPoint = GeoPoint(21.028511, 105.804817)
         mapController.setCenter(defaultPoint)
 

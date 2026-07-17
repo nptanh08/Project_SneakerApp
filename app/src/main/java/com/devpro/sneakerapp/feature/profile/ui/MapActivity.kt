@@ -71,7 +71,6 @@ class MapActivity : AppCompatActivity() {
         val mapController = binding.mapView.controller
         mapController.setZoom(17.0)
 
-        // Tọa độ mặc định: Trung tâm Hà Nội
         val defaultPoint = GeoPoint(21.028511, 105.804817)
         mapController.setCenter(defaultPoint)
 

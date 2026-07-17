@@ -163,7 +163,6 @@ class CheckoutActivity : AppCompatActivity() {
         binding.tvReceiverName.text = "$name - $phone"
         binding.tvReceiverAddress.text = address
 
-        // Tọa độ Hồ Gươm (Mặc định)
         val shopLat = 21.028511
         val shopLng = 105.804817
 

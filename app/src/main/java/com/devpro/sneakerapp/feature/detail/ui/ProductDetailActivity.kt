@@ -115,7 +115,7 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
                     var related = allSneakers.filter { 
                         it.brand.equals(currentSneaker.brand, ignoreCase = true) && it.id != currentSneaker.id 
                     }
-                    // Nếu ít hơn 4 sản phẩm, lấy thêm các sản phẩm khác (nhiều sản phẩm như user yêu cầu)
+                    // Nếu ít hơn 4 sản phẩm, lấy thêm các sản phẩm khác
                     if (related.size < 4) {
                         val more = allSneakers.filter { it.id != currentSneaker.id && !related.contains(it) }.shuffled()
                         related = related + more.take(10 - related.size)

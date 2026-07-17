@@ -14,7 +14,6 @@ class AuthViewModel : ViewModel() {
     val repository = AuthRepository()
     private val _registerUser = MutableLiveData<NetworkResult<String>>()
 
-    // tại sao lại là string
     val registerUser: LiveData<NetworkResult<String>> = _registerUser
 
     private val _loginUsser = MutableLiveData<NetworkResult<String>>()

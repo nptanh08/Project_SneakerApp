@@ -76,7 +76,7 @@ class ProfileFragment : Fragment() {
                             }
                         }
 
-                        // Lưu vào SharedPreferences cho CheckoutActivity sử dụng (Task 3)
+                        // Lưu vào SharedPreferences cho CheckoutActivity
                         val sharedPreferences = requireContext().getSharedPreferences("UserPrefs", android.content.Context.MODE_PRIVATE)
                         sharedPreferences.edit().apply {
                             putString("userName", currentName)

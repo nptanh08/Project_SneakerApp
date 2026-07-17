@@ -101,7 +101,6 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
                 }
         }
 
-        // View All click
         view.findViewById<TextView>(R.id.tvViewAll).setOnClickListener {
             // Hiển thị lại toàn bộ danh sách khi bấm XEM TẤT CẢ
             sneakerAdapter.updateData(allSneakers)
