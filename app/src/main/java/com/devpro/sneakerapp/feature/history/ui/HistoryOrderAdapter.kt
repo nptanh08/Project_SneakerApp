@@ -16,7 +16,8 @@ import android.content.Intent
 
 class HistoryOrderAdapter(
     private val orders: List<Order>,
-    private val onConfirmReceived: (Order) -> Unit
+    private val onConfirmReceived: (Order) -> Unit,
+    private val onCancelOrder: (Order) -> Unit
 ) : RecyclerView.Adapter<HistoryOrderAdapter.HistoryViewHolder>() {
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -38,31 +39,40 @@ class HistoryOrderAdapter(
                 holder.tvOrderStatus.text = "Chờ xác nhận"
                 holder.tvOrderStatus.setTextColor(Color.parseColor("#FFA500")) // Orange
                 holder.btnConfirmReceived.visibility = View.GONE
+                holder.btnCancelOrder.visibility = View.VISIBLE
             }
             "SHIPPING" -> {
                 holder.tvOrderStatus.text = "Đi đơn"
                 holder.tvOrderStatus.setTextColor(Color.parseColor("#1E90FF")) // Blue
                 holder.btnConfirmReceived.visibility = View.VISIBLE
+                holder.btnCancelOrder.visibility = View.GONE
             }
             "DELIVERED" -> {
                 holder.tvOrderStatus.text = "Nhận hàng"
                 holder.tvOrderStatus.setTextColor(Color.parseColor("#32CD32")) // Green
                 holder.btnConfirmReceived.visibility = View.GONE
+                holder.btnCancelOrder.visibility = View.GONE
             }
             "CANCELLED" -> {
                 holder.tvOrderStatus.text = "Hủy hàng"
                 holder.tvOrderStatus.setTextColor(Color.parseColor("#FF0000")) // Red
                 holder.btnConfirmReceived.visibility = View.GONE
+                holder.btnCancelOrder.visibility = View.GONE
             }
             else -> {
                 holder.tvOrderStatus.text = item.status
                 holder.tvOrderStatus.setTextColor(Color.parseColor("#A09695"))
                 holder.btnConfirmReceived.visibility = View.GONE
+                holder.btnCancelOrder.visibility = View.GONE
             }
         }
         
         holder.btnConfirmReceived.setOnClickListener {
             onConfirmReceived(item)
+        }
+        
+        holder.btnCancelOrder.setOnClickListener {
+            onCancelOrder(item)
         }
         
         holder.itemView.setOnClickListener {
@@ -86,5 +96,6 @@ class HistoryOrderAdapter(
         val tvOrderItemsCount: TextView = view.findViewById(R.id.tvOrderItemsCount)
         val tvOrderTotal: TextView = view.findViewById(R.id.tvOrderTotal)
         val btnConfirmReceived: Button = view.findViewById(R.id.btnConfirmReceived)
+        val btnCancelOrder: Button = view.findViewById(R.id.btnCancelOrder)
     }
 }

@@ -100,6 +100,27 @@ class AdminOrdersFragment : Fragment() {
             .update("status", newStatus)
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Cập nhật thành công!", Toast.LENGTH_SHORT).show()
+                
+                // Trừ stock nếu duyệt đơn (chuyển sang SHIPPING)
+                if (newStatus == "SHIPPING") {
+                    order.items.forEach { cartItem ->
+                        val sneakerId = cartItem.productId
+                        val productRef = firestore.collection("products").document(sneakerId)
+                        firestore.runTransaction { transaction ->
+                            val snapshot = transaction.get(productRef)
+                            val currentStock = snapshot.getLong("stock") ?: 0
+                            if (currentStock >= cartItem.quantity) {
+                                transaction.update(productRef, "stock", currentStock - cartItem.quantity)
+                            } else {
+                                transaction.update(productRef, "stock", 0)
+                            }
+                            null
+                        }.addOnFailureListener { e ->
+                            Log.e("AdminOrders", "Lỗi trừ stock: ${e.message}")
+                        }
+                    }
+                }
+
                 val title = when (newStatus) {
                     "SHIPPING" -> "Đơn hàng đang giao"
                     "DELIVERED" -> "Giao hàng thành công"

@@ -11,7 +11,7 @@ class SneakerRepository {
 
     suspend fun getSneaker(): NetworkResult<List<Sneaker>> {
         return try {
-            val snapshot = productsCollection.get().await()
+            val snapshot = productsCollection.whereGreaterThan("stock", 0).get().await()
             val sneakers = snapshot.toObjects(Sneaker::class.java)
             if (sneakers.isNotEmpty()) {
                 NetworkResult.Success(sneakers)

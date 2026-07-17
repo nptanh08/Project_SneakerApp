@@ -59,9 +59,11 @@ class HistoryOrderActivity : AppCompatActivity() {
                         binding.tvEmpty.visibility = View.VISIBLE
                     } else {
                         binding.tvEmpty.visibility = View.GONE
-                        binding.rvOrders.adapter = HistoryOrderAdapter(orderList) { order ->
-                            confirmOrderReceived(order)
-                        }
+                        binding.rvOrders.adapter = HistoryOrderAdapter(
+                            orderList,
+                            { order -> confirmOrderReceived(order) },
+                            { order -> cancelOrder(order) }
+                        )
                     }
                 }
             }
@@ -78,6 +80,20 @@ class HistoryOrderActivity : AppCompatActivity() {
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Lỗi cập nhật: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun cancelOrder(order: Order) {
+        if (order.orderId.isEmpty()) return
+        
+        FirebaseFirestore.getInstance().collection(Constants.COLLECTION_ORDERS)
+            .document(order.orderId)
+            .update("status", "CANCELLED")
+            .addOnSuccessListener {
+                Toast.makeText(this, "Đã hủy đơn hàng thành công!", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Lỗi hủy đơn: ${it.message}", Toast.LENGTH_SHORT).show()
             }
     }
 

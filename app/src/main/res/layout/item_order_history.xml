@@ -100,10 +100,27 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="ĐÃ NHẬN ĐƯỢC HÀNG"
+                android:backgroundTint="#FF5E3A"
+                android:text="Đã nhận được hàng"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
                 android:visibility="gone"
-                app:backgroundTint="#FF5E3A"
-                app:layout_constraintTop_toBottomOf="@id/tvOrderItemsCount"
+                app:cornerRadius="8dp"
+                app:layout_constraintTop_toBottomOf="@id/tvOrderItemsCount" />
+
+            <!-- Nút Hủy Đơn -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelOrder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#FF0000"
+                android:text="Hủy đơn hàng"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="8dp"
+                app:layout_constraintTop_toBottomOf="@id/btnConfirmReceived"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent" />
