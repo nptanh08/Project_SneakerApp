@@ -14,12 +14,14 @@ class AuthRepository {
     suspend fun registerUser(email: String, pass: String, name: String, phone: String) {
         val authResult = auth.createUserWithEmailAndPassword(email, pass).await()
         val userID = authResult.user?.uid ?: throw Exception("Không lấy được userID")
+        val role = "USER"
         val userProfile = UserProfile(
             uid = userID,
             fullName = name,
             email = email,
             phone = phone,
-            avatarUrl = ""
+            avatarUrl = "",
+            role = role
         )
         firestore.collection(Constants.COLLECTION_USERS)
             .document(userID)
@@ -27,7 +29,11 @@ class AuthRepository {
             .await()
     }
 
-    suspend fun loginUser(email: String, pass: String) {
-        auth.signInWithEmailAndPassword(email, pass).await()
+    suspend fun loginUser(email: String, pass: String): String {
+        val authResult = auth.signInWithEmailAndPassword(email, pass).await()
+        val userId = authResult.user?.uid ?: throw Exception("Đăng nhập thất bại")
+
+        val documentSnapshot = firestore.collection(Constants.COLLECTION_USERS).document(userId).get().await()
+        return documentSnapshot.getString("role") ?: "USER"
     }
 }

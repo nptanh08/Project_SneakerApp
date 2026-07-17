@@ -146,7 +146,7 @@ class ProfileFragment : Fragment() {
         }
 
         view?.findViewById<MaterialCardView>(R.id.cvAvatar)?.setOnClickListener {
-            val intent = Intent(Intent.ACTION_PICK)
+            val intent = Intent(Intent.ACTION_GET_CONTENT)
             intent.type = "image/*"
             imagePickerLauncher.launch(intent)
         }
@@ -186,10 +186,18 @@ class ProfileFragment : Fragment() {
 
         Toast.makeText(context, "Đang tải ảnh lên...", Toast.LENGTH_SHORT).show()
 
-        storageRef.putFile(imageUri)
+        val stream = context?.contentResolver?.openInputStream(imageUri)
+        if (stream == null) {
+            Toast.makeText(context, "Không đọc được ảnh từ thiết bị!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        storageRef.putStream(stream)
             .addOnSuccessListener {
                 storageRef.downloadUrl.addOnSuccessListener { uri ->
                     updateAvatarUrl(uri.toString())
+                }.addOnFailureListener {
+                    Toast.makeText(context, "Lỗi lấy link ảnh: ${it.message}", Toast.LENGTH_SHORT).show()
                 }
             }
             .addOnFailureListener {
@@ -198,14 +206,21 @@ class ProfileFragment : Fragment() {
     }
 
     private fun updateAvatarUrl(url: String) {
-        val userID = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        val userID = user.uid
         com.google.firebase.firestore.FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS)
             .document(userID)
             .update("avatarUrl", url)
             .addOnSuccessListener {
-                Toast.makeText(context, "Cập nhật ảnh thành công!", Toast.LENGTH_SHORT).show()
-                view?.findViewById<android.widget.ImageView>(R.id.ivAvatar)?.let {
-                    com.bumptech.glide.Glide.with(this).load(url).into(it)
+                // Đồng bộ sang Firebase Auth Profile để HomeFragment lấy được bằng currentUser.photoUrl
+                val profileUpdates = com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                    .setPhotoUri(android.net.Uri.parse(url))
+                    .build()
+                user.updateProfile(profileUpdates).addOnCompleteListener {
+                    Toast.makeText(context, "Cập nhật ảnh thành công!", Toast.LENGTH_SHORT).show()
+                    view?.findViewById<android.widget.ImageView>(R.id.ivAvatar)?.let {
+                        com.bumptech.glide.Glide.with(this).load(url).into(it)
+                    }
                 }
             }
     }

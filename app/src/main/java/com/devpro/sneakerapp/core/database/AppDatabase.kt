@@ -14,7 +14,7 @@ import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun cartDao(): CartDao
-    abstract fun favoriteDao(): FavoriteDao // Mở kho Favorite
+    abstract fun favoriteDao(): FavoriteDao
 
     companion object {
         @Volatile

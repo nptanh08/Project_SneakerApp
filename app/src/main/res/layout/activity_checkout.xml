@@ -265,6 +265,68 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Section: K-Point -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cvKPoints"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="24dp"
+                    app:cardBackgroundColor="#1A1514"
+                    app:cardCornerRadius="16dp"
+                    app:strokeWidth="0dp">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:id="@+id/ivKPointIcon"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="@drawable/bg_circle_solid"
+                            android:backgroundTint="#2A1B17"
+                            android:padding="6dp"
+                            android:src="@android:drawable/btn_star_big_on"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:tint="#FFD700" />
+
+                        <TextView
+                            android:id="@+id/tvKPointTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:text="Sử dụng K-Point"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/ivKPointIcon"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tvKPointDesc"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Bạn có 0 điểm (Tương đương 0đ)"
+                            android:textColor="#A09695"
+                            android:textSize="12sp"
+                            app:layout_constraintStart_toStartOf="@id/tvKPointTitle"
+                            app:layout_constraintTop_toBottomOf="@id/tvKPointTitle" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swKPoint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:enabled="false"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Section: Đơn hàng -->
                 <TextView
                     android:layout_width="wrap_content"
@@ -343,6 +405,26 @@
                     android:text="0đ"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvKPointDiscountLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Giảm giá K-Point:"
+                    android:textColor="#A09695"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvKPointDiscount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="-0đ"
+                    android:textColor="#10B981"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
                     
                 <TextView
                     android:layout_width="wrap_content"

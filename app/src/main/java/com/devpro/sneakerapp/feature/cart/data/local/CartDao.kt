@@ -21,6 +21,9 @@ interface CartDao {
     @Query("SELECT * FROM cart_items")
     suspend fun getAllCartItemsNow(): List<CartItem>
 
+    @Query("SELECT * FROM cart_items WHERE id = :id LIMIT 1")
+    suspend fun getCartItemById(id: String): CartItem?
+
     @Query("DELETE FROM cart_items")
     suspend fun deleteAllCartItems()
 

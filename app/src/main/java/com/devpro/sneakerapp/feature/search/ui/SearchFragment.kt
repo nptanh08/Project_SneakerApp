@@ -22,11 +22,20 @@ import com.devpro.sneakerapp.feature.home.data.model.Sneaker
 import com.devpro.sneakerapp.feature.home.ui.SneakerAdapter
 import com.devpro.sneakerapp.feature.home.ui.SneakerItemClickListener
 import com.devpro.sneakerapp.feature.home.viewmodel.HomeViewModel
+import com.devpro.sneakerapp.feature.home.ui.QuickAddCartBottomSheet
+import com.devpro.sneakerapp.core.database.AppDatabase
+import com.devpro.sneakerapp.feature.cart.data.model.CartItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import com.devpro.sneakerapp.feature.favourie.viewmodel.FavoriteViewModel
+import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
 
 class SearchFragment : Fragment(), SneakerItemClickListener {
 
     private lateinit var sneakerAdapter: SneakerAdapter
     private lateinit var homeViewModel: HomeViewModel
+    private lateinit var favoriteViewModel: FavoriteViewModel
     private var allSneakers: List<Sneaker> = emptyList()
 
     override fun onCreateView(
@@ -48,6 +57,8 @@ class SearchFragment : Fragment(), SneakerItemClickListener {
         rvSearchResults.adapter = sneakerAdapter
 
         homeViewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
+        favoriteViewModel = ViewModelProvider(this)[FavoriteViewModel::class.java]
+
         homeViewModel.response.observe(viewLifecycleOwner) { response ->
             if (response is NetworkResult.Success) {
                 response.data?.let {
@@ -55,6 +66,11 @@ class SearchFragment : Fragment(), SneakerItemClickListener {
                     sneakerAdapter.updateData(it)
                 }
             }
+        }
+
+        favoriteViewModel.allFavorites.observe(viewLifecycleOwner) { favoriteItems ->
+            val favoriteIDs = favoriteItems.map { it.favoriteId }.toSet()
+            sneakerAdapter.updateFavorite(favoriteIDs)
         }
 
         edtSearch.addTextChangedListener(object : TextWatcher {
@@ -87,10 +103,43 @@ class SearchFragment : Fragment(), SneakerItemClickListener {
     }
 
     override fun onClickFavorite(sneaker: Sneaker, isCurrentlyFavorite: Boolean) {
-        Toast.makeText(requireContext(), "Đã thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
+        if (isCurrentlyFavorite) {
+            favoriteViewModel.removeFavorite(sneaker.id)
+            Toast.makeText(requireContext(), "Đã xóa khỏi Yêu thích", Toast.LENGTH_SHORT).show()
+        } else {
+            val fv = FavoriteItem(favoriteId = sneaker.id, sneaker = sneaker)
+            favoriteViewModel.addFavorite(fv)
+            Toast.makeText(requireContext(), "Đã thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onClickAddCart(sneaker: Sneaker) {
-        Toast.makeText(requireContext(), "Nhấn vào hình để xem chi tiết nhé", Toast.LENGTH_SHORT).show()
+        val bottomSheet = QuickAddCartBottomSheet(sneaker) { snk, size, color, quantity ->
+            CoroutineScope(Dispatchers.IO).launch {
+                val database = AppDatabase.getDatabase(requireContext())
+                val itemIDCart = "${snk.id}_${size}_${color}"
+                val item = CartItem(
+                    id = itemIDCart,
+                    name = snk.name,
+                    brand = snk.brand,
+                    imageUrl = snk.imageUrl,
+                    size = size,
+                    price = snk.price,
+                    quantity = quantity
+                )
+                
+                val existingItem = database.cartDao().getCartItemById(itemIDCart)
+                if (existingItem != null) {
+                    item.quantity = existingItem.quantity + quantity
+                }
+                
+                database.cartDao().insertOrUpdate(item)
+                
+                CoroutineScope(Dispatchers.Main).launch {
+                    Toast.makeText(requireContext(), "Đã thêm $quantity ${snk.name} vào giỏ hàng", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        bottomSheet.show(parentFragmentManager, "QuickAddCart")
     }
 }

@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.devpro.sneakerapp"
-        minSdk = 29
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -21,18 +21,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    flavorDimensions += "appMode"
 
-    productFlavors {
-        create("customer") {
-            dimension = "appMode"
-            versionNameSuffix = "-customer"
-        }
-        create("admin") {
-            dimension = "appMode"
-            versionNameSuffix = "-admin"
-        }
-    }
 
     buildTypes {
         release {
@@ -75,11 +64,12 @@ android {
 dependencies {
     //firebase
     implementation(platform(libs.firebase.bom))
+    implementation(enforcedPlatform("io.grpc:grpc-bom:1.62.2"))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging)
-    implementation("com.google.auth:google-auth-library-oauth2-http:1.23.0")
+    implementation(libs.google.auth.library.oauth2.http)
 
     // Retrofit
     implementation(libs.retrofit)

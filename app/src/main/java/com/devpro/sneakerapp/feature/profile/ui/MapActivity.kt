@@ -80,7 +80,7 @@ class MapActivity : AppCompatActivity() {
             return
         }
 
-        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+        fusedLocationClient.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null).addOnSuccessListener { location ->
             if (location != null) {
                 val currentPoint = GeoPoint(location.latitude, location.longitude)
                 mapController.setCenter(currentPoint)
@@ -107,7 +107,7 @@ class MapActivity : AppCompatActivity() {
 
         binding.fabMyLocation.setOnClickListener {
             if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                fusedLocationClient.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null).addOnSuccessListener { location ->
                     if (location != null) {
                         val currentPoint = GeoPoint(location.latitude, location.longitude)
                         mapController.animateTo(currentPoint)

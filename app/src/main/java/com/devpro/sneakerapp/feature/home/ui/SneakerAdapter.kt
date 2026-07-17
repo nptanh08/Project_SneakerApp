@@ -22,7 +22,8 @@ interface SneakerItemClickListener {
 
 class SneakerAdapter(
     private var items: List<Sneaker>,
-    private val listener: SneakerItemClickListener
+    private val listener: SneakerItemClickListener,
+    private val isHorizontal: Boolean = false
 ) : RecyclerView.Adapter<SneakerAdapter.SneakerViewHolder>() {
 
     private var favoriteIDs: Set<String> = emptySet()
@@ -32,6 +33,11 @@ class SneakerAdapter(
         p1: Int
     ): SneakerViewHolder {
         val view = LayoutInflater.from(p0.context).inflate(R.layout.item_sneaker, p0, false)
+        if (isHorizontal) {
+            val layoutParams = view.layoutParams
+            layoutParams.width = (p0.context.resources.displayMetrics.widthPixels * 0.45).toInt()
+            view.layoutParams = layoutParams
+        }
         return SneakerViewHolder(view)
     }
 
@@ -49,7 +55,8 @@ class SneakerAdapter(
 
         Glide.with(holder.view.context)
             .load(sneaker.imageUrl)
-            .placeholder(R.drawable.ic_launcher_background)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_menu_gallery)
             .into(holder.ivSneakerImage)
 
 

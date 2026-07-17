@@ -17,6 +17,12 @@ import com.devpro.sneakerapp.feature.favourie.viewmodel.FavoriteViewModel
 import com.devpro.sneakerapp.feature.home.data.model.Sneaker
 import com.devpro.sneakerapp.feature.home.ui.SneakerAdapter
 import com.devpro.sneakerapp.feature.home.ui.SneakerItemClickListener
+import com.devpro.sneakerapp.feature.home.ui.QuickAddCartBottomSheet
+import com.devpro.sneakerapp.core.database.AppDatabase
+import com.devpro.sneakerapp.feature.cart.data.model.CartItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 
 class FavoriteFragment : Fragment() {
@@ -52,7 +58,33 @@ class FavoriteFragment : Fragment() {
             }
 
             override fun onClickAddCart(sneaker: Sneaker) {
-                TODO("Not yet implemented")
+                val bottomSheet = QuickAddCartBottomSheet(sneaker) { snk, size, color, quantity ->
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val database = AppDatabase.getDatabase(requireContext())
+                        val itemIDCart = "${snk.id}_${size}_${color}"
+                        val item = CartItem(
+                            id = itemIDCart,
+                            name = snk.name,
+                            brand = snk.brand,
+                            imageUrl = snk.imageUrl,
+                            size = size,
+                            price = snk.price,
+                            quantity = quantity
+                        )
+                        
+                        val existingItem = database.cartDao().getCartItemById(itemIDCart)
+                        if (existingItem != null) {
+                            item.quantity = existingItem.quantity + quantity
+                        }
+                        
+                        database.cartDao().insertOrUpdate(item)
+                        
+                        CoroutineScope(Dispatchers.Main).launch {
+                            Toast.makeText(requireContext(), "Đã thêm $quantity ${snk.name} vào giỏ hàng", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                bottomSheet.show(parentFragmentManager, "QuickAddCart")
             }
         })
         recyclerView.adapter = sneakerAdapter

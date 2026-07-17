@@ -37,8 +37,8 @@ class AuthViewModel : ViewModel() {
         _loginUsser.value = NetworkResult.Loading()
         viewModelScope.launch {
             try {
-                repository.loginUser(email, pass)
-                _loginUsser.value = NetworkResult.Success("Success")
+                val role = repository.loginUser(email, pass)
+                _loginUsser.value = NetworkResult.Success(role)
             } catch (e: Exception) {
                 _loginUsser.value = NetworkResult.Error(e.message.toString())
             }

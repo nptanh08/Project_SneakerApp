@@ -36,8 +36,7 @@
                         android:id="@+id/ivDetailImage"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:scaleType="centerInside"
-                        android:padding="40dp" />
+                        android:scaleType="centerCrop" />
 
                     <!-- Nút Back -->
                     <com.google.android.material.card.MaterialCardView
@@ -177,6 +176,51 @@
                         android:orientation="horizontal"
                         android:layout_marginTop="12dp" />
 
+                    <!-- Quantity -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Số lượng"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/llQuantity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/btnMinus"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_media_rew"
+                            app:tint="#FFFFFF" />
+
+                        <TextView
+                            android:id="@+id/tvQuantity"
+                            android:layout_width="48dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="1"
+                            android:textColor="#FFFFFF"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/btnPlus"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_media_ff"
+                            app:tint="#FFFFFF" />
+                    </LinearLayout>
+
                     <!-- Description -->
                     <TextView
                         android:layout_width="wrap_content"
@@ -233,6 +277,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="55dp"
                 android:layout_height="55dp"
+                android:visibility="gone"
                 app:cardBackgroundColor="#161211"
                 app:cardCornerRadius="12dp"
                 app:strokeColor="#3A2C29"

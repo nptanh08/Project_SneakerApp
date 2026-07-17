@@ -22,8 +22,8 @@ import com.devpro.sneakerapp.databinding.ActivityCheckoutBinding
 import com.devpro.sneakerapp.feature.checkout.data.model.Order
 import com.devpro.sneakerapp.feature.checkout.data.model.OrderItem
 import com.devpro.sneakerapp.feature.checkout.viewmodel.CheckoutViewModel
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 
 class CheckoutActivity : AppCompatActivity() {
@@ -43,6 +43,7 @@ class CheckoutActivity : AppCompatActivity() {
         }
         setView(total)
         setListener(total)
+        loadKPoints()
     }
 
     private fun setListener(total: Double) {
@@ -104,17 +105,51 @@ class CheckoutActivity : AppCompatActivity() {
                     customerName = name,
                     customerPhone = phone,
                     address = address,
-                    totalAmount = total + currentShippingFee,
+                    totalAmount = total + currentShippingFee - currentKPointDiscount,
                     shippingFee = currentShippingFee,
                     paymentMethod = payment,
                     items = orderItems
                 )
+                
+                // Trừ điểm K-Point nếu có sử dụng
+                if (isUsingKPoints && availableKPoints > 0) {
+                    FirebaseFirestore.getInstance().collection("users").document(userID)
+                        .update("kPoints", 0) // Trừ hết điểm
+                }
+                
                 viewmodel.orderPlace(newOrder)
             }
+        }
+
+        binding.swKPoint.setOnCheckedChangeListener { _, isChecked ->
+            isUsingKPoints = isChecked
+            val total = intent.getDoubleExtra(Constants.TOTAL_AMOUNT, 0.0)
+            updateTotalUI(total)
         }
     }
 
     private var currentShippingFee: Double = 0.0
+    private var availableKPoints: Int = 0
+    private var currentKPointDiscount: Double = 0.0
+    private var isUsingKPoints: Boolean = false
+
+    private fun loadKPoints() {
+        val userID = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        FirebaseFirestore.getInstance().collection("users").document(userID).get()
+            .addOnSuccessListener { doc ->
+                if (doc.exists()) {
+                    availableKPoints = doc.getLong("kPoints")?.toInt() ?: 0
+                    if (availableKPoints > 0) {
+                        val discount = availableKPoints * 1000.0
+                        binding.swKPoint.isEnabled = true
+                        binding.tvKPointDesc.text = "Bạn có $availableKPoints điểm (Giảm ${String.format("%,.0fđ", discount)})"
+                    } else {
+                        binding.swKPoint.isEnabled = false
+                        binding.tvKPointDesc.text = "Bạn chưa có K-Point nào"
+                    }
+                }
+            }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -151,9 +186,24 @@ class CheckoutActivity : AppCompatActivity() {
     }
 
     private fun updateTotalUI(subTotal: Double) {
+        if (isUsingKPoints && availableKPoints > 0) {
+            currentKPointDiscount = availableKPoints * 1000.0
+            binding.tvKPointDiscountLabel.visibility = View.VISIBLE
+            binding.tvKPointDiscount.visibility = View.VISIBLE
+            binding.tvKPointDiscount.text = "-${String.format("%,.0fđ", currentKPointDiscount)}"
+        } else {
+            currentKPointDiscount = 0.0
+            binding.tvKPointDiscountLabel.visibility = View.GONE
+            binding.tvKPointDiscount.visibility = View.GONE
+        }
+        
         binding.tvSubTotal.text = String.format("%,.0fđ", subTotal)
         binding.tvShippingFee.text = String.format("%,.0fđ", currentShippingFee)
-        binding.tvCheckoutTotal.text = String.format("%,.0fđ", subTotal + currentShippingFee)
+        
+        var finalTotal = subTotal + currentShippingFee - currentKPointDiscount
+        if (finalTotal < 0) finalTotal = 0.0
+        
+        binding.tvCheckoutTotal.text = String.format("%,.0fđ", finalTotal)
     }
 
     private fun setView(total: Double) {

@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -43,6 +44,7 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
 
     private var selectedSize: String = ""
     private var selectedColor: String = ""
+    private var quantity: Int = 1
 
     private lateinit var favoriteViewModel: FavoriteViewModel
     private lateinit var homeViewModel: HomeViewModel
@@ -71,6 +73,8 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
 
             Glide.with(this)
                 .load(sneaker.imageUrl)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
                 .into(binding.ivDetailImage)
 
             findViewById<MaterialCardView>(R.id.btnBack).setOnClickListener {
@@ -88,6 +92,7 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
             }
 
             setListener(sneaker)
+            setQuantityListener(sneaker)
 
             setSize(sneaker)
             setColor(sneaker)
@@ -98,7 +103,7 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
 
     private fun setupRelatedProducts(currentSneaker: Sneaker) {
         val rvRelated = findViewById<RecyclerView>(R.id.rvRelatedProducts)
-        relatedAdapter = SneakerAdapter(emptyList(), this)
+        relatedAdapter = SneakerAdapter(emptyList(), this, isHorizontal = true)
         rvRelated.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvRelated.adapter = relatedAdapter
 
@@ -106,10 +111,17 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
         homeViewModel.response.observe(this) { response ->
             if (response is NetworkResult.Success) {
                 response.data?.let { allSneakers ->
-                    // Filter sneakers from the same brand, excluding current one
-                    val related = allSneakers.filter { 
+                    // Lọc sản phẩm cùng brand trước
+                    var related = allSneakers.filter { 
                         it.brand.equals(currentSneaker.brand, ignoreCase = true) && it.id != currentSneaker.id 
-                    }.take(5) // Show top 5
+                    }
+                    // Nếu ít hơn 4 sản phẩm, lấy thêm các sản phẩm khác (nhiều sản phẩm như user yêu cầu)
+                    if (related.size < 4) {
+                        val more = allSneakers.filter { it.id != currentSneaker.id && !related.contains(it) }.shuffled()
+                        related = related + more.take(10 - related.size)
+                    } else {
+                        related = related.take(10) // Tối đa 10 sản phẩm
+                    }
                     relatedAdapter.updateData(related)
                 }
             }
@@ -121,22 +133,19 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
         }
     }
 
-    // --- SneakerItemClickListener cho sản phẩm liên quan ---
     override fun onClickItem(sneaker: Sneaker) {
         val intent = android.content.Intent(this, ProductDetailActivity::class.java)
         intent.putExtra(Constants.SNEAKER_DATA, sneaker)
         startActivity(intent)
-        finish() // Optional: finish current detail or stack them
+        finish()
     }
 
     override fun onClickFavorite(sneaker: Sneaker, isCurrentlyFavorite: Boolean) {
         if (isCurrentlyFavorite) {
             favoriteViewModel.removeFavorite(sneaker.id)
-            Toast.makeText(this, "Đã bỏ thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
         } else {
             val fv = FavoriteItem(favoriteId = sneaker.id, sneaker = sneaker)
             favoriteViewModel.addFavorite(fv)
-            Toast.makeText(this, "Đã thả tim ${sneaker.name}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -148,7 +157,6 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
         binding.btnFavoriteDetail.setOnClickListener {
             if (isCurrentlyFavorite) {
                 favoriteViewModel.removeFavorite(sneaker.id)
-                Toast.makeText(this, "Đã bỏ Yêu thích", Toast.LENGTH_SHORT).show()
             } else {
                 val fv = FavoriteItem(
                     favoriteId = sneaker.id,
@@ -156,7 +164,6 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
                 )
                 favoriteViewModel.addFavorite(fv)
             }
-            Toast.makeText(this, "Đã thêm vào danh sách yêu thích!", Toast.LENGTH_SHORT).show()
         }
         binding.btnAddCartDetail.setOnClickListener {
 
@@ -175,14 +182,38 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
                     imageUrl = sneaker.imageUrl,
                     size = selectedSize,
                     price = sneaker.price,
-                    quantity = 1
+                    quantity = quantity
                 )
+                
+                val existingItem = database.cartDao().getCartItemById(itemIDCart)
+                if (existingItem != null) {
+                    item.quantity = existingItem.quantity + quantity
+                }
+                
                 database.cartDao().insertOrUpdate(item)
                 Toast.makeText(
                     this@ProductDetailActivity,
-                    "Đã thêm vào giỏ hàng!",
+                    "Đã thêm $quantity ${sneaker.name} vào giỏ hàng!",
                     Toast.LENGTH_SHORT
                 ).show()
+            }
+        }
+    }
+
+    private fun setQuantityListener(sneaker: Sneaker) {
+        val tvQuantity = findViewById<TextView>(R.id.tvQuantity)
+        findViewById<View>(R.id.btnMinus).setOnClickListener {
+            if (quantity > 1) {
+                quantity--
+                tvQuantity.text = quantity.toString()
+            }
+        }
+        findViewById<View>(R.id.btnPlus).setOnClickListener {
+            if (quantity < sneaker.stock) {
+                quantity++
+                tvQuantity.text = quantity.toString()
+            } else {
+                Toast.makeText(this, "Số lượng trong kho không đủ!", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -243,6 +274,7 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
                 val shape = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(getNameColor.toColorInt())
+                    setStroke(1, Color.LTGRAY)
                 }
                 background = shape
                 val params = LinearLayout.LayoutParams(
@@ -257,11 +289,12 @@ class ProductDetailActivity : AppCompatActivity(), SneakerItemClickListener {
                     selectedColor = color.trim()
                     colorViews.forEach { cv ->
                         val boGoc = cv.background as GradientDrawable
-                        boGoc.setStroke(0, Color.TRANSPARENT)
+                        boGoc.setStroke(1, Color.LTGRAY)
                     }
+                    val strokeColor = if (getNameColor == "#FF5E3A") Color.BLACK else "#FF5E3A".toColorInt()
                     shape.setStroke(
-                        (resources.displayMetrics.density * 2).toInt(),
-                        "#FF5E3A".toColorInt()
+                        (resources.displayMetrics.density * 3).toInt(),
+                        strokeColor
                     )
                 }
             }

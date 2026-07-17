@@ -17,9 +17,17 @@ import com.devpro.sneakerapp.core.network.NetworkResult
 import com.devpro.sneakerapp.core.utils.Constants
 import com.devpro.sneakerapp.feature.detail.ui.ProductDetailActivity
 import com.devpro.sneakerapp.feature.favourie.data.model.FavoriteItem
+import com.devpro.sneakerapp.feature.home.viewmodel.HomeViewModel
+import com.devpro.sneakerapp.core.database.AppDatabase
+import com.devpro.sneakerapp.feature.cart.data.model.CartItem
 import com.devpro.sneakerapp.feature.favourie.viewmodel.FavoriteViewModel
 import com.devpro.sneakerapp.feature.home.data.model.Sneaker
-import com.devpro.sneakerapp.feature.home.viewmodel.HomeViewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.bumptech.glide.Glide
+import android.widget.ImageView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 
 class HomeFragment : Fragment(), SneakerItemClickListener {
@@ -61,7 +69,7 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
 
     private fun filterSneakers(name: String) {
         if (name == "Tất cả") {
-            sneakerAdapter.updateData(allSneakers)
+            sneakerAdapter.updateData(allSneakers.take(5))
         } else {
             val filteredList = allSneakers.filter { sneaker ->
                 sneaker.brand.equals(name, ignoreCase = true)
@@ -74,6 +82,33 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
         super.onViewCreated(view, savedInstanceState)
         
         homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
+
+        // Load Avatar
+        val ivAvatar = view.findViewById<ImageView>(R.id.ivAvatar)
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        if (currentUser != null) {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection(Constants.COLLECTION_USERS)
+                .document(currentUser.uid)
+                .get()
+                .addOnSuccessListener { document ->
+                    val avatarUrl = document.getString("avatarUrl")
+                    if (!avatarUrl.isNullOrEmpty()) {
+                        Glide.with(this).load(avatarUrl).placeholder(R.drawable.ic_person).into(ivAvatar)
+                    } else if (currentUser.photoUrl != null) {
+                        Glide.with(this).load(currentUser.photoUrl).placeholder(R.drawable.ic_person).into(ivAvatar)
+                    }
+                }
+        }
+
+        // View All click
+        view.findViewById<TextView>(R.id.tvViewAll).setOnClickListener {
+            // Hiển thị lại toàn bộ danh sách khi bấm XEM TẤT CẢ
+            sneakerAdapter.updateData(allSneakers)
+            view.findViewById<TextView>(R.id.tvSubtitle).text = "TẤT CẢ SẢN PHẨM"
+            view.findViewById<TextView>(R.id.tvViewAll).visibility = View.GONE
+        }
+
         homeViewModel.response.observe(viewLifecycleOwner) { response ->
             when (response) {
                 is NetworkResult.Success -> {
@@ -93,7 +128,7 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
 
             response.data?.let { item ->
                 allSneakers = item
-                sneakerAdapter.updateData(item)
+                sneakerAdapter.updateData(item.take(5))
 
                 val brandList = mutableListOf<String>("Tất cả")
                 val brandSet = item.map { it.brand }.distinct()
@@ -134,7 +169,33 @@ class HomeFragment : Fragment(), SneakerItemClickListener {
     }
 
     override fun onClickAddCart(sneaker: Sneaker) {
-        Toast.makeText(requireContext(), "Đã thêm ${sneaker.name} vào giỏ hàng", Toast.LENGTH_SHORT)
-            .show()
+        val bottomSheet = QuickAddCartBottomSheet(sneaker) { snk, size, color, quantity ->
+            CoroutineScope(Dispatchers.IO).launch {
+                val database = AppDatabase.getDatabase(requireContext())
+                val itemIDCart = "${snk.id}_${size}_${color}"
+                val item = CartItem(
+                    id = itemIDCart,
+                    name = snk.name,
+                    brand = snk.brand,
+                    imageUrl = snk.imageUrl,
+                    size = size,
+                    price = snk.price,
+                    quantity = quantity
+                )
+                
+                // Nếu đã có trong giỏ thì cộng dồn số lượng
+                val existingItem = database.cartDao().getCartItemById(itemIDCart)
+                if (existingItem != null) {
+                    item.quantity = existingItem.quantity + quantity
+                }
+                
+                database.cartDao().insertOrUpdate(item)
+                
+                CoroutineScope(Dispatchers.Main).launch {
+                    Toast.makeText(requireContext(), "Đã thêm $quantity ${snk.name} vào giỏ hàng", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        bottomSheet.show(parentFragmentManager, "QuickAddCart")
     }
 }
